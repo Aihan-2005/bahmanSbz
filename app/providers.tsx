@@ -1,46 +1,27 @@
-// 'use client';
-
-// import { ReactNode, useState } from 'react';
-// import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-
-// interface Props {
-//   children: ReactNode;
-// }
-
-// export default function Providers({ children }: Props) {
-//   const [queryClient] = useState(
-//     () =>
-//       new QueryClient({
-//         defaultOptions: {
-//           queries: {
-//             refetchOnWindowFocus: false,
-//             retry: 1,
-//           },
-//         },
-//       })
-//   );
-
-//   return (
-//     <QueryClientProvider client={queryClient}>
-//       {children}
-//     </QueryClientProvider>
-//   );
-// }
-
 'use client';
 
-import { ChakraProvider } from '@chakra-ui/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { useState, useEffect } from 'react';
 
-const queryClient = new QueryClient();
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 60 * 1000,
+      retry: 1,
+    },
+  },
+});
 
-export default function Providers({ children }: { children: React.ReactNode }) {
+export function Providers({ children }: { children: React.ReactNode }) {
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
   return (
-    <ChakraProvider>
-      <QueryClientProvider client={queryClient}>
-        {children}
-      </QueryClientProvider>
-    </ChakraProvider>
+    <QueryClientProvider client={queryClient}>
+      {mounted ? children : null}
+    </QueryClientProvider>
   );
 }
-
