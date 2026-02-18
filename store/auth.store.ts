@@ -24,21 +24,27 @@ export const useAuthStore = create<AuthState>()(
       token: null,
       isAuthenticated: false,
 
-      // login: (user, token) =>
-      //   set({ user, token, isAuthenticated: true }),
       login: (user, token) =>
-  set({
-    user,
-    token,
-    isAuthenticated: true,
-  }),
-
+        set({
+          user,
+          token,
+          isAuthenticated: true,
+        }),
 
       logout: () =>
-        set({ user: null, token: null, isAuthenticated: false }),
+        set({
+          user: null,
+          token: null,
+          isAuthenticated: false,
+        }),
     }),
     {
-      name: 'auth-storage', 
+      name: 'auth-storage',
+      partialize: (state) => ({
+        user: state.user,
+        token: state.token,
+        isAuthenticated: state.isAuthenticated,
+      }),
     }
   )
 );

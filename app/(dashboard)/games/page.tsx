@@ -1,96 +1,107 @@
 'use client';
 
-import { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
-import { fetchGames, fetchGenres, fetchPlatforms } from '@/lib/rawg';
+import { useState, useMemo } from 'react';
+import { useQuery, keepPreviousData } from '@tanstack/react-query';
+import { useDebounce } from 'use-debounce';
+
+import { RAWG, type Game, type Genre, type Platform, type GamesResponse } from '@/lib/rawg';
 import { GameCard } from '@/components/GameCard';
 import { AdvancedSelect } from '@/components/ui/AdvancedSelect';
 import type { SelectOption } from '@/components/ui/AdvancedSelect';
 
-interface Genre {
-  id: number;
-  name: string;
-}
-
-interface Platform {
-  id: number;
-  name: string;
-}
-
-interface Game {
-  id: number;
-  slug: string;
-  name: string;
-  background_image: string | null;
-  rating: number;
-  released: string | null;
-  genres: Genre[];
-  platforms: { platform: Platform }[];
-}
-
-interface GamesResponse {
-  count: number;
-  next: string | null;
-  previous: string | null;
-  results: Game[];
-}
-
 export default function GamesPage() {
   const [selectedGenres, setSelectedGenres] = useState<string[]>([]);
   const [selectedPlatforms, setSelectedPlatforms] = useState<string[]>([]);
-  const [ordering, setOrdering] = useState<string>('-rating');
+  const [ordering, setOrdering] = useState('-rating');
   const [page, setPage] = useState(1);
 
-  const { data: genresData } = useQuery<{ results: Genre[] }>({
+  const genresParam = useMemo(() => selectedGenres.join(','), [selectedGenres]);
+  const platformsParam = useMemo(() => selectedPlatforms.join(','), [selectedPlatforms]);
+
+  const [debouncedGenres] = useDebounce(genresParam, 300);
+  const [debouncedPlatforms] = useDebounce(platformsParam, 300);
+  const [debouncedOrdering] = useDebounce(ordering, 300);
+  const [debouncedPage] = useDebounce(page, 150);
+
+  /* ─── Static Queries ─── */
+
+  const { data: genres } = useQuery<Genre[]>({
     queryKey: ['genres'],
-    queryFn: fetchGenres,
+    queryFn: RAWG.genres,
+    staleTime: 1000 * 60 * 60 * 24,
   });
 
-  const { data: platformsData } = useQuery<{ results: Platform[] }>({
+  const { data: platforms } = useQuery<Platform[]>({
     queryKey: ['platforms'],
-    queryFn: fetchPlatforms,
+    queryFn: RAWG.platforms,
+    staleTime: 1000 * 60 * 60 * 24,
   });
 
-  const { data: gamesData, isLoading, isError } = useQuery<GamesResponse>({
-    queryKey: ['games', selectedGenres, selectedPlatforms, ordering, page],
+  /* ─── Games Query ─── */
+
+  const {
+    data: gamesData,
+    isFetching,
+    isError,
+  } = useQuery<GamesResponse>({
+    queryKey: [
+      'games',
+      debouncedGenres,
+      debouncedPlatforms,
+      debouncedOrdering,
+      debouncedPage,
+    ],
     queryFn: () =>
-      fetchGames({
-        genres: selectedGenres.join(','),
-        platforms: selectedPlatforms.join(','),
-        ordering,
-        page,
+      RAWG.games({
+        genres: debouncedGenres,
+        platforms: debouncedPlatforms,
+        ordering: debouncedOrdering,
+        page: debouncedPage,
         page_size: 20,
       }),
+    placeholderData: keepPreviousData, // ✅ جایگزین keepPreviousData قدیمی
+    staleTime: 1000 * 30,
+    gcTime: 1000 * 60 * 5, // ✅ جایگزین cacheTime
   });
 
-  const genreOptions: SelectOption[] = (genresData?.results ?? []).map((g) => ({
-    value: String(g.id),
-    label: g.name,
-    group: 'Genres',
-  }));
+  /* ─── Options ─── */
 
-  const platformOptions: SelectOption[] = (platformsData?.results ?? []).map((p) => ({
-    value: String(p.id),
-    label: p.name,
-    group: 'Platforms',
-  }));
+  const genreOptions: SelectOption[] =
+    genres?.map((g) => ({
+      value: String(g.id),
+      label: g.name,
+      group: 'Genres',
+    })) ?? [];
+
+  const platformOptions: SelectOption[] =
+    platforms?.map((p) => ({
+      value: String(p.id),
+      label: p.name,
+      group: 'Platforms',
+    })) ?? [];
 
   const orderingOptions: SelectOption[] = [
     { value: '-rating', label: '⭐ Highest Rated' },
     { value: '-released', label: '📅 Newest' },
     { value: 'released', label: '📅 Oldest' },
     { value: '-added', label: '🔥 Most Popular' },
-    { value: 'name', label: '🔤 Name A-Z' },
-    { value: '-name', label: '🔤 Name Z-A' },
+    { value: 'name', label: '🔤 Name A–Z' },
+    { value: '-name', label: '🔤 Name Z–A' },
   ];
+
+  const totalPages = gamesData?.count ? Math.ceil(gamesData.count / 20) : 0;
+
+  /* ─── Render ─── */
 
   return (
     <div className="min-h-screen bg-gray-950 text-white">
       {/* Header */}
-      <div className="bg-gradient-to-r from-violet-900/40 to-gray-900 border-b border-white/5 px-6 py-8">
-        <h1 className="text-3xl font-bold text-white mb-1">🎮 Games Library</h1>
+      <div className="border-b border-white/5 px-6 py-8 bg-gradient-to-r from-violet-900/30 to-gray-900">
+        <h1 className="text-3xl font-bold mb-1">🎮 Games Library</h1>
         <p className="text-gray-400 text-sm">
-          Explore {gamesData?.count?.toLocaleString() ?? '...'} games from RAWG database
+          {gamesData?.count
+            ? `Explore ${gamesData.count.toLocaleString()} games`
+            : 'Loading games...'}
         </p>
       </div>
 
@@ -98,149 +109,123 @@ export default function GamesPage() {
       <div className="px-6 py-5 bg-gray-900/60 border-b border-white/5">
         <div className="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-3 gap-4">
           <AdvancedSelect
+            label="Genre"
             options={genreOptions}
             value={selectedGenres}
-            onChange={(val) => {
-              setSelectedGenres(val);
+            onChange={(v) => {
+              setSelectedGenres(v);
               setPage(1);
             }}
-            placeholder="All Genres"
-            label="Genre"
             clearable
-            maxHeight={280}
-            loading={!genresData}
+            loading={!genres}
           />
+
           <AdvancedSelect
+            label="Platform"
             options={platformOptions}
             value={selectedPlatforms}
-            onChange={(val) => {
-              setSelectedPlatforms(val);
+            onChange={(v) => {
+              setSelectedPlatforms(v);
               setPage(1);
             }}
-            placeholder="All Platforms"
-            label="Platform"
             clearable
-            maxHeight={280}
-            loading={!platformsData}
+            loading={!platforms}
           />
+
           <AdvancedSelect
+            label="Sort By"
             options={orderingOptions}
             value={[ordering]}
-            onChange={(val) => {
-              if (val[0]) {
-                setOrdering(val[0]);
-                setPage(1);
-              }
-            }}
-            placeholder="Sort by..."
-            label="Sort By"
-            closeOnSelect
+            onChange={(v) => v[0] && setOrdering(v[0])}
             clearable={false}
-            maxHeight={280}
+            closeOnSelect
           />
         </div>
-
-        {/* Active filters summary */}
-        {(selectedGenres.length > 0 || selectedPlatforms.length > 0) && (
-          <div className="max-w-7xl mx-auto mt-3 flex flex-wrap gap-2">
-            {selectedGenres.map((id) => {
-              const opt = genreOptions.find((o) => o.value === id);
-              return (
-                <span
-                  key={id}
-                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-violet-900/60 text-violet-300 border border-violet-700/50"
-                >
-                  {opt?.label}
-                  <button
-                    onClick={() =>
-                      setSelectedGenres((prev) => prev.filter((v) => v !== id))
-                    }
-                    className="hover:text-white transition-colors"
-                    aria-label={`Remove ${opt?.label} filter`}
-                  >
-                    ×
-                  </button>
-                </span>
-              );
-            })}
-            {selectedPlatforms.map((id) => {
-              const opt = platformOptions.find((o) => o.value === id);
-              return (
-                <span
-                  key={id}
-                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-blue-900/60 text-blue-300 border border-blue-700/50"
-                >
-                  {opt?.label}
-                  <button
-                    onClick={() =>
-                      setSelectedPlatforms((prev) => prev.filter((v) => v !== id))
-                    }
-                    className="hover:text-white transition-colors"
-                    aria-label={`Remove ${opt?.label} filter`}
-                  >
-                    ×
-                  </button>
-                </span>
-              );
-            })}
-          </div>
-        )}
       </div>
 
-      {/* Games Grid */}
+      {/* Grid */}
       <div className="max-w-7xl mx-auto px-6 py-8">
-        {isLoading && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
-            {Array.from({ length: 12 }).map((_, i) => (
-              <div key={i} className="rounded-2xl bg-gray-800/60 animate-pulse h-72" />
+
+        {/* ─── Error ─── */}
+        {isError && (
+          <div className="py-20 text-center text-red-400">
+            ❌ Failed to load games
+          </div>
+        )}
+
+        {/* ─── Skeleton (اولین بار لود) ─── */}
+        {isFetching && !gamesData && (
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-5">
+            {Array.from({ length: 8 }).map((_, i) => (
+              <div key={i} className="h-72 rounded-2xl bg-gray-800/60 animate-pulse" />
             ))}
           </div>
         )}
 
-        {isError && (
-          <div className="flex flex-col items-center justify-center py-20 text-center">
-            <span className="text-5xl mb-4">😵</span>
-            <p className="text-red-400 font-medium">Failed to load games</p>
-            <p className="text-gray-500 text-sm mt-1">
-              Check your RAWG API key in .env.local
-            </p>
-          </div>
-        )}
-
-        {!isLoading && !isError && gamesData?.results?.length === 0 && (
-          <div className="flex flex-col items-center justify-center py-20 text-center">
-            <span className="text-5xl mb-4">🔍</span>
-            <p className="text-gray-400 font-medium">No games found</p>
-            <p className="text-gray-500 text-sm mt-1">Try changing your filters</p>
-          </div>
-        )}
-
-        {!isLoading && !isError && gamesData && gamesData.results && gamesData.results.length > 0 && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
-            {gamesData.results.map((game) => (
+        {/* ─── Game Grid ─── */}
+        {gamesData?.results && (
+          <div className={`grid grid-cols-2 md:grid-cols-4 gap-5 transition-opacity duration-200 ${isFetching ? 'opacity-50' : 'opacity-100'}`}>
+            {gamesData.results.map((game: Game) => (
               <GameCard key={game.id} game={game} />
             ))}
           </div>
         )}
 
-        {/* Pagination */}
-        {gamesData && (gamesData.previous || gamesData.next) && (
-          <div className="flex justify-center items-center gap-4 mt-10">
+        {/* ─── Fetching Overlay (صفحه‌بندی یا فیلتر جدید) ─── */}
+        {isFetching && gamesData && (
+          <div className="flex justify-center mt-4">
+            <div className="flex items-center gap-2 text-sm text-violet-400">
+              <svg className="animate-spin w-4 h-4" viewBox="0 0 24 24" fill="none">
+                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
+                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4l3-3-3-3v4a8 8 0 00-8 8h4z"/>
+              </svg>
+              Updating...
+            </div>
+          </div>
+        )}
+
+        {/* ─── Pagination ─── */}
+        {totalPages > 1 && (
+          <div className="flex items-center justify-center gap-3 mt-10 flex-wrap">
             <button
               onClick={() => setPage((p) => Math.max(1, p - 1))}
-              disabled={!gamesData.previous}
-              className="px-5 py-2.5 rounded-xl bg-gray-800 text-sm font-medium disabled:opacity-40 hover:bg-gray-700 transition-colors disabled:cursor-not-allowed"
+              disabled={page === 1 || isFetching}
+              className="px-4 py-2 rounded-xl text-sm font-semibold bg-gray-800 text-gray-300 hover:bg-gray-700 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
             >
-              ← Previous
+              ← Prev
             </button>
-            <span className="text-gray-500 text-sm tabular-nums">Page {page}</span>
+
+            {/* Page numbers */}
+            {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
+              const start = Math.max(1, Math.min(page - 2, totalPages - 4));
+              const p = start + i;
+              return (
+                <button
+                  key={p}
+                  onClick={() => setPage(p)}
+                  disabled={isFetching}
+                  className={`w-10 h-10 rounded-xl text-sm font-bold transition-all ${
+                    p === page
+                      ? 'bg-violet-600 text-white shadow-lg shadow-violet-500/30'
+                      : 'bg-gray-800 text-gray-400 hover:bg-gray-700 hover:text-white'
+                  }`}
+                >
+                  {p}
+                </button>
+              );
+            })}
+
             <button
-              onClick={() => setPage((p) => p + 1)}
-              disabled={!gamesData.next}
-              className="px-5 py-2.5 rounded-xl bg-gray-800 text-sm font-medium disabled:opacity-40 hover:bg-gray-700 transition-colors disabled:cursor-not-allowed"
+              onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+              disabled={page === totalPages || isFetching}
+              className="px-4 py-2 rounded-xl text-sm font-semibold bg-gray-800 text-gray-300 hover:bg-gray-700 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
             >
               Next →
             </button>
+
+            <span className="text-xs text-gray-500">
+              Page {page} of {totalPages.toLocaleString()}
+            </span>
           </div>
         )}
       </div>

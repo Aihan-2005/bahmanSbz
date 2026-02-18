@@ -1,23 +1,14 @@
 'use client';
 
-/**
- * components/dashboard/Sidebar.tsx
- *
- * FIX: Added "Games" menu item pointing to /dashboard/games
- * FIX: All hrefs now use /dashboard/* prefix to match the layout route
- * FIX: Active state check uses startsWith so nested routes also highlight correctly
- */
-
-import { Box, VStack, Text } from '@chakra-ui/react';
-import NextLink from 'next/link';
+import { Box, VStack, Text, HStack } from '@chakra-ui/react';
+import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
-// ─── Icons (emoji fallback – swap with react-icons if preferred) ──────────────
 const menuItems = [
-  { label: '🏠 Dashboard', href: '/dashboard' },
-  { label: '👥 Users',     href: '/users' },
-  { label: '📦 Products',  href: '/products' },
-  { label: '🎮 Games',     href: '/games' },
+  { label: 'Dashboard', href: '/dashboard', icon: '🏠' },
+  { label: 'Users', href: '/users', icon: '👥' },
+  { label: 'Products', href: '/products', icon: '📦' },
+  { label: 'Games', href: '/games', icon: '🎮' },
 ];
 
 export default function Sidebar() {
@@ -25,44 +16,54 @@ export default function Sidebar() {
 
   return (
     <Box
-      w="220px"
+      w="240px"
       minH="100vh"
-      bg="gray.800"
-      color="white"
-      p={4}
+      bg="gray.900"
+      color="gray.100"
+      px={4}
+      py={6}
+      borderRight="1px solid"
+      borderColor="whiteAlpha.100"
     >
-      <Text fontSize="lg" fontWeight="bold" mb={6} color="white">
+      {/* Logo */}
+      <Text
+        fontSize="xl"
+        fontWeight="bold"
+        mb={8}
+        px={2}
+        color="white"
+      >
         Admin Panel
       </Text>
 
+      {/* Menu */}
       <VStack align="stretch" spacing={1}>
         {menuItems.map((item) => {
-          /**
-           * Use startsWith so that /dashboard/games/some-slug
-           * also keeps "Games" highlighted in the sidebar.
-           * Special-case /dashboard itself to avoid matching every route.
-           */
           const isActive =
             item.href === '/dashboard'
               ? pathname === '/dashboard'
               : pathname.startsWith(item.href);
 
           return (
-            <NextLink key={item.href} href={item.href} style={{ textDecoration: 'none' }}>
-              <Box
+            <Link key={item.href} href={item.href}>
+              <HStack
                 px={3}
-                py={2}
-                borderRadius="md"
+                py={2.5}
+                borderRadius="lg"
+                spacing={3}
                 bg={isActive ? 'purple.600' : 'transparent'}
-                color="white"
-                fontWeight={isActive ? 'semibold' : 'normal'}
-                fontSize="sm"
-                transition="background 0.15s"
-                _hover={{ bg: isActive ? 'purple.600' : 'gray.700' }}
+                color={isActive ? 'white' : 'gray.300'}
+                fontWeight={isActive ? 'semibold' : 'medium'}
+                transition="all 0.15s"
+                _hover={{
+                  bg: isActive ? 'purple.600' : 'whiteAlpha.100',
+                  color: 'white',
+                }}
               >
-                {item.label}
-              </Box>
-            </NextLink>
+                <Text fontSize="lg">{item.icon}</Text>
+                <Text fontSize="sm">{item.label}</Text>
+              </HStack>
+            </Link>
           );
         })}
       </VStack>

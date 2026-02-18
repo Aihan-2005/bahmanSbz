@@ -1,36 +1,165 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 🧩 Admin Dashboard Panel (Next.js)
 
-## Getting Started
+A modern **Admin Dashboard Panel** built with **Next.js App Router**, **Chakra UI**, **Tailwind CSS**, and **TypeScript**, featuring authentication, product management, games listing, and a fully custom advanced Select component.
 
-First, run the development server:
+This project is implemented as a technical task showcasing **frontend architecture**, **state management**, **advanced UI components**, and **real-world problem solving**.
 
+---
+
+## 🚀 Features
+
+### ✅ Authentication
+- Public (Demo) Login System
+- Persistent authentication using Zustand + LocalStorage
+- Route protection using Next.js Middleware
+- Smart redirects (login ↔ dashboard)
+
+### ✅ Dashboard
+- Responsive layout (Sidebar + Header)
+- Users management (DummyJSON API)
+- Products management with filtering
+- Clean and scalable folder structure
+
+### ✅ Products & Games
+- Products page using DummyJSON API
+- Advanced filtering and category handling
+- Games listing and single game page using RAWG API
+- Dynamic routes with App Router (`/games/[slug]`)
+- Fixed runtime and hydration issues
+
+### ✅ Advanced Select Component
+A fully custom **headless** Select Dropdown component with:
+- Tailwind CSS styling
+- Search inside options
+- Multi-select support
+- Grouped options
+- Select all / Clear all
+- Selected items counter
+- Virtualized rendering for large datasets
+- Hydration-safe implementation
+
+---
+
+## 🛠 Tech Stack
+
+- **Next.js 14+ (App Router)**
+- **TypeScript**
+- **Chakra UI**
+- **Tailwind CSS**
+- **Zustand** (State Management)
+- **React Query**
+- **RAWG API**
+- **DummyJSON API**
+
+---
+
+## 📁 Project Structure
+
+src/
+
+├── app/
+
+│ ├── login/
+
+│ ├── (dashboard)/
+
+│ │ ├── dashboard/
+
+│ │ ├── users/
+
+│ │ ├── products/
+
+│ │ ├── games/
+
+│ │ └── layout.tsx
+
+│ └── middleware.ts
+
+│
+
+├── components/
+
+│ ├── dashboard/
+
+│ ├── ui/
+
+│ │ └── AdvancedSelect/
+
+│
+
+├── services/
+
+│ ├── auth.service.ts
+
+│ ├── products.service.ts
+
+│ └── games.service.ts
+
+│
+
+├── store/
+
+│ └── auth.store.ts
+
+│
+
+└── styles/
+
+
+
+---
+
+## 🔐 Authentication Logic
+
+- The project uses a **Demo Authentication** approach for better UX.
+- Any username/password combination is accepted.
+- Auth state is persisted using Zustand.
+- Access to `/dashboard/*` routes is protected via **Next.js middleware**.
+
+---
+
+## 🧠 Advanced Select Component
+
+The custom Select component was built without using any UI libraries and supports:
+
+- Headless logic (no dependency on Chakra or MUI)
+- Tailwind-based styling
+- Keyboard-safe structure
+- Virtualized rendering for performance
+- Flexible API for reuse across the app
+
+This component was implemented as part of an advanced UI challenge.
+
+---
+
+## 🌐 APIs Used
+
+### DummyJSON
+- Users data
+- Products data  
+Documentation: https://dummyjson.com
+
+### RAWG Video Games Database
+- Games listing
+- Single game details  
+Documentation: https://api.rawg.io/docs/
+
+> Note: RAWG API requires an API key.
+
+---
+
+## ⚙️ Environment Variables
+
+Create a `.env.local` file and add:
+
+---
+
+## ▶️ Getting Started
+
+### 1. Install dependencies
 ```bash
+npm install
+
+2. Run development server
+
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
-
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.

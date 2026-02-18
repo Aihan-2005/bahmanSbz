@@ -1,41 +1,20 @@
-// export async function loginUser(username: string, password: string) {
-//   const res = await fetch('https://dummyjson.com/auth/login', {
-//     method: 'POST',
-//     headers: {
-//       'Content-Type': 'application/json',
-//     },
-//     body: JSON.stringify({
-//       username,
-//       password,
-//     }),
-//   });
-
-//   if (!res.ok) {
-//     throw new Error('Invalid credentials');
-//   }
-
-//   return res.json();
-// }
-
-
-type FakeUser = {
-  id: number;
-  username: string;
-  email: string;
-};
-
 export async function loginUser(
   username: string,
   password: string
-): Promise<{ user: FakeUser; token: string }> {
-  await new Promise((res) => setTimeout(res, 500));
+) {
+  await new Promise((res) => setTimeout(res, 800));
+
+  if (!username.trim() || !password.trim()) {
+    throw new Error('Invalid username or password');
+  }
 
   return {
+    token: 'demo-token-' + Date.now(),
     user: {
       id: 1,
       username,
-      email: `${username}@example.com`,
+      email: `${username}@admin.local`,
+      image: 'https://i.pravatar.cc/150',
     },
-    token: 'fake-jwt-token',
   };
 }
