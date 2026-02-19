@@ -172,7 +172,6 @@ export function useAdvancedSelect({
   const parentRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  /* ───────── Filtering ───────── */
   const filtered = useMemo(() => {
     if (!query) return options;
     const q = query.toLowerCase();
@@ -183,7 +182,6 @@ export function useAdvancedSelect({
     );
   }, [options, query]);
 
-  /* ───────── Flatten groups ───────── */
   const flatItems = useMemo<FlatItem[]>(() => {
     const groups: Record<string, SelectOption[]> = {};
     const ungrouped: SelectOption[] = [];
@@ -208,7 +206,6 @@ export function useAdvancedSelect({
     return result;
   }, [filtered]);
 
-  /* ───────── Selection ───────── */
   const enabled = options.filter((o) => !o.disabled);
   const allValues = enabled.map((o) => o.value);
 

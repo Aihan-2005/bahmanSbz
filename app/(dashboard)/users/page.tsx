@@ -156,7 +156,6 @@ export default function UsersPage() {
 
   return (
     <div className="min-h-screen bg-gray-950 text-white">
-      {/* Header */}
       <header className="bg-gradient-to-r from-blue-900/40 to-gray-900 border-b border-white/5 px-6 py-8">
         <h1 className="text-3xl font-bold mb-1">👥 Users</h1>
         <p className="text-gray-400 text-sm">
@@ -164,7 +163,6 @@ export default function UsersPage() {
         </p>
       </header>
 
-      {/* Search */}
       <section className="px-6 py-5 bg-gray-900/60 border-b border-white/5">
         <div className="max-w-sm relative">
           <input
@@ -180,7 +178,6 @@ export default function UsersPage() {
         </div>
       </section>
 
-      {/* Grid */}
       <main className="max-w-7xl mx-auto px-6 py-8">
         {isLoading ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
@@ -227,7 +224,6 @@ export default function UsersPage() {
           </div>
         )}
 
-        {/* Pagination */}
         {totalPages > 1 && (
           <div className="flex justify-center gap-4 mt-10">
             <button
@@ -256,4 +252,3 @@ export default function UsersPage() {
   );
 }
 
-//test

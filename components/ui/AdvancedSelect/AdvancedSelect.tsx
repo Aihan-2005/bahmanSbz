@@ -43,7 +43,6 @@ export function AdvancedSelect({
     toggle,
   } = useAdvancedSelect({ options, value, onChange, closeOnSelect });
 
-  /* ───────── Outside click / ESC ───────── */
   useEffect(() => {
     if (!isOpen) return;
     const onClick = (e: MouseEvent) => {
@@ -59,7 +58,6 @@ export function AdvancedSelect({
     };
   }, [isOpen, close]);
 
-  /* ───────── Virtualizer ───────── */
   const rowVirtualizer = useVirtualizer({
     count: flatItems.length,
     getScrollElement: () => parentRef.current,
@@ -77,7 +75,6 @@ export function AdvancedSelect({
         </label>
       )}
 
-      {/* ✅ Trigger (ONLY button) */}
       <button
         type="button"
         disabled={disabled || loading}
@@ -117,7 +114,6 @@ export function AdvancedSelect({
           </span>
         )}
 
-        {/* ✅ NO nested button */}
         <span className="absolute inset-y-0 right-3 flex items-center gap-1">
           {clearable && selectedCount > 0 && !disabled && !loading && (
             <span
@@ -160,7 +156,6 @@ export function AdvancedSelect({
           aria-multiselectable="true"
           className="absolute z-50 mt-1.5 w-full rounded-xl border border-white/10 bg-gray-900 shadow-2xl overflow-hidden"
         >
-          {/* Search */}
           <div className="p-3 border-b border-white/10">
             <input
               ref={inputRef}
@@ -171,7 +166,6 @@ export function AdvancedSelect({
             />
           </div>
 
-          {/* Select all */}
           <div className="px-4 py-2 border-b border-white/10 flex justify-between text-sm">
             <span
               role="button"
@@ -186,7 +180,6 @@ export function AdvancedSelect({
             </span>
           </div>
 
-          {/* Virtualized list */}
           <div
             ref={parentRef}
             style={{ height: listHeight, overflowY: 'auto' }}
