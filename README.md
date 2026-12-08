@@ -1,165 +1,25 @@
-# 🧩 Admin Dashboard Panel (Next.js)
+# Bahman dashboard
 
-A modern **Admin Dashboard Panel** built with **Next.js App Router**, **Chakra UI**, **Tailwind CSS**, and **TypeScript**, featuring authentication, product management, games listing, and a fully custom advanced Select component.
+A Next.js dashboard that combines three data views: a games catalog backed by RAWG, product browsing with DummyJSON, and a user directory. It demonstrates searchable lists, detail pages and a locally persisted sign-in flow.
 
-This project is implemented as a technical task showcasing **frontend architecture**, **state management**, **advanced UI components**, and **real-world problem solving**.
+## Start locally
 
----
+Set `NEXT_PUBLIC_RAWG_API_KEY` in `.env.local` for the games integration. This is a browser-visible key. From the repository root:
 
-## 🚀 Features
-
-### ✅ Authentication
-- Public (Demo) Login System
-- Persistent authentication using Zustand + LocalStorage
-- Route protection using Next.js Middleware
-- Smart redirects (login ↔ dashboard)
-
-### ✅ Dashboard
-- Responsive layout (Sidebar + Header)
-- Users management (DummyJSON API)
-- Products management with filtering
-- Clean and scalable folder structure
-
-### ✅ Products & Games
-- Products page using DummyJSON API
-- Advanced filtering and category handling
-- Games listing and single game page using RAWG API
-- Dynamic routes with App Router (`/games/[slug]`)
-- Fixed runtime and hydration issues
-
-### ✅ Advanced Select Component
-A fully custom **headless** Select Dropdown component with:
-- Tailwind CSS styling
-- Search inside options
-- Multi-select support
-- Grouped options
-- Select all / Clear all
-- Selected items counter
-- Virtualized rendering for large datasets
-- Hydration-safe implementation
-
----
-
-## 🛠 Tech Stack
-
-- **Next.js 14+ (App Router)**
-- **TypeScript**
-- **Chakra UI**
-- **Tailwind CSS**
-- **Zustand** (State Management)
-- **React Query**
-- **RAWG API**
-- **DummyJSON API**
-
----
-
-## 📁 Project Structure
-
-src/
-
-├── app/
-
-│ ├── login/
-
-│ ├── (dashboard)/
-
-│ │ ├── dashboard/
-
-│ │ ├── users/
-
-│ │ ├── products/
-
-│ │ ├── games/
-
-│ │ └── layout.tsx
-
-│ └── middleware.ts
-
-│
-
-├── components/
-
-│ ├── dashboard/
-
-│ ├── ui/
-
-│ │ └── AdvancedSelect/
-
-│
-
-├── services/
-
-│ ├── auth.service.ts
-
-│ ├── products.service.ts
-
-│ └── games.service.ts
-
-│
-
-├── store/
-
-│ └── auth.store.ts
-
-│
-
-└── styles/
-
-
-
----
-
-## 🔐 Authentication Logic
-
-- The project uses a **Demo Authentication** approach for better UX.
-- Any username/password combination is accepted.
-- Auth state is persisted using Zustand.
-- Access to `/dashboard/*` routes is protected via **Next.js middleware**.
-
----
-
-## 🧠 Advanced Select Component
-
-The custom Select component was built without using any UI libraries and supports:
-
-- Headless logic (no dependency on Chakra or MUI)
-- Tailwind-based styling
-- Keyboard-safe structure
-- Virtualized rendering for performance
-- Flexible API for reuse across the app
-
-This component was implemented as part of an advanced UI challenge.
-
----
-
-## 🌐 APIs Used
-
-### DummyJSON
-- Users data
-- Products data  
-Documentation: https://dummyjson.com
-
-### RAWG Video Games Database
-- Games listing
-- Single game details  
-Documentation: https://api.rawg.io/docs/
-
-> Note: RAWG API requires an API key.
-
----
-
-## ⚙️ Environment Variables
-
-Create a `.env.local` file and add:
-
----
-
-## ▶️ Getting Started
-
-### 1. Install dependencies
-```bash
-npm install
-
-2. Run development server
-
+```sh
+npm ci
 npm run dev
+```
+
+Open `http://localhost:3000/login`. The local [login service](services/auth.service.ts) accepts non-empty credentials and creates a demo identity. Use fictitious values. The [auth store](store/auth.store.ts) persists that identity in the browser.
+
+## Explore the views
+
+| Route | What to inspect |
+| --- | --- |
+| `/dashboard` | Dashboard shell and navigation |
+| `/games` and `/games/[slug]` | Browse games and inspect a selected title |
+| `/products` and `/products/[id]` | Product listing and details |
+| `/users` | User list and its search controls |
+
+The [dashboard routes](app/%28dashboard%29) contain the page implementations. [Services](services) and [API helpers](lib) contain the data access code. The middleware checks an `auth-token` cookie on dashboard navigation, while the demo store persists client state. These are separate mechanisms to inspect if a login redirects unexpectedly.
